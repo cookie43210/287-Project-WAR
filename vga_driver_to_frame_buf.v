@@ -195,7 +195,7 @@ reg [3:0] p2_tens, p2_ones;
 
 reg [3:0] seg3_in, seg2_in, seg1_in, seg0_in;
 always @(*) begin
-    // Player 1 Tens and Ones (Explicitly sized to 6'd)
+    // Player 1 Tens and Ones 
     if      (fsm_p1_score >= 6'd50) begin p1_tens = 4'd5; p1_ones = fsm_p1_score - 6'd50; end
     else if (fsm_p1_score >= 6'd40) begin p1_tens = 4'd4; p1_ones = fsm_p1_score - 6'd40; end
     else if (fsm_p1_score >= 6'd30) begin p1_tens = 4'd3; p1_ones = fsm_p1_score - 6'd30; end
@@ -203,7 +203,7 @@ always @(*) begin
     else if (fsm_p1_score >= 6'd10) begin p1_tens = 4'd1; p1_ones = fsm_p1_score - 6'd10; end
     else                            begin p1_tens = 4'd0; p1_ones = fsm_p1_score[3:0];     end
 
-    // Player 2 Tens and Ones (Explicitly sized to 6'd)
+    // Player 2 Tens and Ones
     if      (fsm_p2_score >= 6'd50) begin p2_tens = 4'd5; p2_ones = fsm_p2_score - 6'd50; end
     else if (fsm_p2_score >= 6'd40) begin p2_tens = 4'd4; p2_ones = fsm_p2_score - 6'd40; end
     else if (fsm_p2_score >= 6'd30) begin p2_tens = 4'd3; p2_ones = fsm_p2_score - 6'd30; end
@@ -213,27 +213,27 @@ always @(*) begin
 
 
 
-// Game Over Mux Overrides
+
     case (fsm_winner)
-        2'b01: begin // Player 1 Wins -> Display "P 1" across HEX1 and HEX0
+        2'b01: begin // Player 1 Wins
             seg3_in = 4'b1111; // Blank
             seg2_in = 4'b1111; // Blank
             seg1_in = 4'b1110; // P
             seg0_in = 4'd1;    // 1
         end
-        2'b10: begin // Player 2 Wins -> Display "P 2" across HEX3 and HEX2 (or HEX1/HEX0)
+        2'b10: begin // Player 2 Wins
             seg3_in = 4'b1110; // P
             seg2_in = 4'd2;    // 2
             seg1_in = 4'b1111; // Blank
             seg0_in = 4'b1111; // Blank
         end
-        2'b11: begin // Tie -> Display dashes "-"
+        2'b11: begin // Tie ->
             seg3_in = 4'b1111; 
             seg2_in = 4'b1111; 
             seg1_in = 4'b1111; 
             seg0_in = 4'b1111; 
         end
-        default: begin // Active Play: Show regular scores
+        default: begin
             seg3_in = p2_tens;
             seg2_in = p2_ones;
             seg1_in = p1_tens;
@@ -241,7 +241,7 @@ always @(*) begin
         end
     endcase
 end
-// Displays the score or game-over message based on fsm_winner mux
+// Displays the score or game-over message
 Seven_Segment seg0 (.in(seg0_in), .out(HEX0));
 Seven_Segment seg1 (.in(seg1_in), .out(HEX1));
 Seven_Segment seg2 (.in(seg2_in), .out(HEX2));
@@ -263,7 +263,7 @@ wire draw_p2_card_played     = (x >= 10'd288) && (x < (10'd288 + CARD_WIDTH)) &&
 wire [9:0] card_local_x = x - 10'd288;
 wire [9:0] card_local_y = (y >= p1_played_y && y < (p1_played_y + CARD_HEIGHT)) ? (y - p1_played_y) : (y - p2_played_y);
 
-//The left corner of each active card
+
 
 wire [5:0] active_card = draw_p1_card_played ? fsm_p1_top_card : fsm_p2_top_card;
 wire [3:0] card_rank   = active_card[3:0];
@@ -294,12 +294,12 @@ wire [4:0] ly_suit = ly;
 
 
 
-// 4. Declare the pixel flag driven by a combinational block
+
 reg is_rank_pixel;
 reg is_suit_pixel;
 
 always @(*) begin
-    is_rank_pixel = 1'b0; // Default: no pixel drawn
+    is_rank_pixel = 1'b0; 
     is_suit_pixel = 1'b0;
 
     if (in_rank_symbol_box) begin
@@ -511,12 +511,11 @@ always @(*) begin
 			 
 			 2'b00: begin // Spades
     is_suit_pixel = 
-        // 1. Filled triangle pointing up (Apex at ly=0, base expanding down to ly=10)
+        
         (ly_suit <= 10) && 
         (lx_suit >= (6 - (ly_suit >> 1))) && 
         (lx_suit <= (6 + (ly_suit >> 1))) || 
         
-        // 2. Centered stem extending downward from the base of the triangle
         (lx_suit >= 5 && lx_suit <= 6 && ly_suit >= 10 && ly_suit <= 18);
 end 
 
@@ -543,14 +542,14 @@ end
         (ly_suit >= 14 && ly_suit <= 19 && lx_suit >= 5 && lx_suit <= 6);
 
 end
-2'b11: begin // Hearts (Original diamond base with an extended, deeper top notch)
+2'b11: begin // Hearts 
     is_suit_pixel = 
-        // 1. Your original diamond base logic
+        
         ((ly_suit >= 3 && ly_suit <= 17 && lx_suit >= 0 && lx_suit <= 10) && 
          (((lx_suit >= 5) ? (lx_suit - 5) : (5 - lx_suit)) + 
           ((ly_suit >= 10) ? (ly_suit - 10) : (10 - ly_suit)) <= 6))
         && 
-        // 2. Extended, deeper upside-down triangle cutout at the top center
+        
         !(ly_suit >= 3 && ly_suit <= 7 && 
           ((ly_suit == 3 && lx_suit >= 3 && lx_suit <= 7) || 
            (ly_suit == 4 && lx_suit >= 4 && lx_suit <= 6) || 
@@ -574,12 +573,11 @@ end
 										 
 									
 
-// Target positions for the played cards (sliding outward from decks)
 parameter P1_DECK_Y   = 10'd20;
-parameter P1_PLAY_Y   = 10'd120; // Slides down/out from P1 deck
+parameter P1_PLAY_Y   = 10'd120; 
 
 parameter P2_DECK_Y   = 10'd364;
-parameter P2_PLAY_Y   = 10'd240; // Slides up/out from P2 deck
+parameter P2_PLAY_Y   = 10'd240; 
 
 always @(posedge clk or negedge rst) begin
     if (!rst) begin
