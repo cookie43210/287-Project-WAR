@@ -1,8 +1,8 @@
 module War_FSM(
     input clk, 
     input rst, 
-    input key1_db, // Clean debounced KEY[1]
-    input key2_db, // Clean debounced KEY[2]
+    input key1_db,
+    input key2_db, 
     output reg [5:0] p1_top_card, 
     output reg [5:0] p2_top_card, 
     output reg [5:0] p1_score, 
@@ -14,8 +14,8 @@ module War_FSM(
   
   
   
-  //Change shuffle to a million times
-  //Figure out why its random
+  
+  
   reg [5:0] deck [0:51];
   reg [5:0]p1_hand [0:25];
   reg [5:0]p2_hand [0:25];
@@ -94,7 +94,7 @@ reg [4:0] p2_index;
 			key1_prev <= key1_db;
         key2_prev <= key2_db;
 		  
-		  en_seed   <= en_seed; // Holds its value by default unless explicitly changed
+		  en_seed   <= en_seed; 
         seed_val  <= seed_val;
     case(state)
       START: begin
@@ -143,7 +143,7 @@ end
         if (key1_pressed) begin
     p1_top_card <= p1_hand[p1_index];
     active_cards <= active_cards + 1'b1;
-    p1_index <= p1_index + 1'b1; // Move to the next card
+    p1_index <= p1_index + 1'b1; 
     p1_cards_left <= p1_cards_left - 1'b1;
     state <= P2_TURN;
 end
@@ -156,7 +156,7 @@ end
 		if (key2_pressed) begin
     p2_top_card <= p2_hand[p2_index];
     active_cards <= active_cards + 1'b1;
-    p2_index <= p2_index + 1'b1; // Move to the next card
+    p2_index <= p2_index + 1'b1; 
     p2_cards_left <= p2_cards_left - 1'b1;
     state <= COMPARISON;
 end
@@ -187,7 +187,7 @@ end
     end
     else begin
         if (war_phase == 1'b0) begin
-            // --- PLAYER 1 DRAWS 3 WAR CARDS ---
+            //PLAYER 1
             if (key1_pressed) begin
               p1_top_card <= p1_hand[0];
               active_cards <= active_cards + 1;
@@ -209,10 +209,10 @@ end
         end
 		
         else begin
-            // --- PLAYER 2 DRAWS 3 WAR CARDS ---
+            //PLAYER 2
             if (key2_pressed) begin
                 p2_top_card <= p2_hand[0];
-               active_cards <= active_cards + 1;// Stores the final face-up card on the 3rd draw
+               active_cards <= active_cards + 1;
                 for (i = 0; i < 25; i = i + 1) begin
                     p2_hand[i] <= p2_hand[i + 1];
                 end
@@ -221,8 +221,8 @@ end
                 if (war_count == 2'd2) begin
                     war_count <= 2'd0;
                     war_phase <= 1'b0;
-                   // Reset phase for future wars
-                    state <= COMPARISON;   // Both finished! Go compare the final cards.
+                   
+                    state <= COMPARISON;   
                 end
 					 
                 else begin
