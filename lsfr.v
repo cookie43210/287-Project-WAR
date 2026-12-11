@@ -2,7 +2,7 @@
 // ECE 287 - Simple Sequential Design
 // Exercise 1: the LFSR from the slides (unchanged).
 // Paste this into the RIGHT pane (design.sv) on EDA Playground.
-// taken from drpeterjamieson.com and modified
+// Project Comment: taken from drpeterjamieson.com and modified
 
 module lfsr(	input clk,
 		input rst,
